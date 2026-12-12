@@ -35,7 +35,7 @@ jobs:
           esac
       - name: Select app dependency baseline
         run: cp .github/compatibility/Package.resolved Package.resolved
-      - name: Run offline wallet and HTTP regression tests
+      - name: Run offline wallet, HTTP and encoding regression tests
         run: >-
-          swift test --force-resolved-versions
-          --filter 'localTests\.(BIP32KeystoreTests|BIP32MnemonicPhraseStringTests|BIP32MnemonicPhraseStringArrayTests|BIP44Tests|BIP44ErrorTests|HDversionTest|HTTPCompatibilityTests)'
+          swift test --force-resolved-versions --jobs 3
+          --filter 'localTests\.(BIP32KeystoreTests|BIP32MnemonicPhraseStringTests|BIP32MnemonicPhraseStringArrayTests|BIP39Tests|BIP44Tests|BIP44ErrorTests|HDversionTest|HTTPCompatibilityTests|SignatureRecoveryTests|Secp256k1ValidationTests|KeystoreDerivationLimitsTests|APIRequestHTTPResponseTests|EtherscanTransactionCheckerTests|ABIEncoderTest|EIP681Tests|EIP712Tests|EIP712TypedDataPayloadTests)'

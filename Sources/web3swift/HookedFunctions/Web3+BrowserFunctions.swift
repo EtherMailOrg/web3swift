@@ -52,20 +52,8 @@ extension Web3.BrowserFunctions {
     }
 
     public func personalECRecover(_ personalMessage: Data, signature: Data) -> String? {
-        if signature.count != 65 { return nil }
-        let rData = Array(signature.prefix(32))
-        let sData = Array(signature.dropFirst(32).prefix(32))
-        var vData = signature[64]
-        if vData >= 27 && vData <= 30 {
-            vData -= 27
-        } else if vData >= 31 && vData <= 34 {
-            vData -= 31
-        } else if vData >= 35 && vData <= 38 {
-            vData -= 35
-        }
-        guard let signatureData = SECP256K1.marshalSignature(v: vData, r: rData, s: sData) else { return nil }
-        guard let hash = Utilities.hashPersonalMessage(personalMessage) else { return nil }
-        guard let publicKey = SECP256K1.recoverPublicKey(hash: hash, signature: signatureData) else { return nil }
+        guard signature.count == 65, let hash = Utilities.hashPersonalMessage(personalMessage) else { return nil }
+        guard let publicKey = SECP256K1.recoverPublicKey(hash: hash, signature: signature) else { return nil }
         return Utilities.publicToAddressString(publicKey)
     }
 

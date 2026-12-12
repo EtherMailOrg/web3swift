@@ -45,6 +45,20 @@ final class HTTPCompatibilityTests: XCTestCase {
         }
     }
 
+    func testEtherscanTransportRejectsNonHTTPResponse() async throws {
+        let session = makeSession()
+        defer { session.invalidateAndCancel() }
+        var request = try request(status: 200)
+        request.setValue("true", forHTTPHeaderField: "X-Test-NonHTTP")
+        let transport = URLSessionProxyImplementation(urlSession: session)
+        do {
+            _ = try await transport.data(for: request)
+            XCTFail("Expected an invalid response error")
+        } catch let error as URLError {
+            XCTAssertEqual(error.code, .badServerResponse)
+        }
+    }
+
     func testTransportErrorIsPreserved() async throws {
         let session = makeSession()
         defer { session.invalidateAndCancel() }

@@ -82,7 +82,7 @@ public struct Utilities {
         prefix += String(personalMessage.count)
         guard let prefixData = prefix.data(using: .ascii) else { return nil }
         var data = Data()
-        if personalMessage.count >= prefixData.count && prefixData == personalMessage[0 ..< prefixData.count] {
+        if personalMessage.starts(with: prefixData) {
             data.append(personalMessage)
         } else {
             data.append(prefixData)
@@ -238,19 +238,7 @@ public struct Utilities {
     /// Recover the Ethereum address from recoverable secp256k1 signature.
     /// Takes a hash of some message. What message is hashed should be checked by user separately.
     public static func hashECRecover(hash: Data, signature: Data) -> EthereumAddress? {
-        if signature.count != 65 { return nil }
-        let rData: [UInt8] = Array(signature.prefix(32))
-        let sData: [UInt8] = Array(signature.dropFirst(32).prefix(32))
-        var vData = signature[64]
-        if vData >= 27 && vData <= 30 {
-            vData -= 27
-        } else if vData >= 31 && vData <= 34 {
-            vData -= 31
-        } else if vData >= 35 && vData <= 38 {
-            vData -= 35
-        }
-        guard let signatureData = SECP256K1.marshalSignature(v: vData, r: rData, s: sData) else { return nil }
-        guard let publicKey = SECP256K1.recoverPublicKey(hash: hash, signature: signatureData) else { return nil }
+        guard let publicKey = SECP256K1.recoverPublicKey(hash: hash, signature: signature) else { return nil }
         return Utilities.publicToAddress(publicKey)
     }
 
@@ -274,11 +262,7 @@ public struct Utilities {
 
     /// Unmarshals a 65 byte recoverable EC signature into internal structure.
     static func unmarshalSignature(signatureData: Data) -> SECP256K1.UnmarshaledSignature? {
-        guard signatureData.count == 65 else { return nil }
-        let rSlice = signatureData.prefix(32)
-        let sSlice = signatureData.dropFirst(32).prefix(32)
-        let v = signatureData[64]
-        return SECP256K1.UnmarshaledSignature(v: v, r: Data(rSlice), s: Data(sSlice))
+        SECP256K1.unmarshalSignature(signatureData: signatureData)
     }
 
     /// Marshals the V, R and S signature parameters into a 65 byte recoverable EC signature.
